@@ -7,7 +7,7 @@ services:
   - type: web
     name: linkedin-mcp
     runtime: docker
-    repo: https://github.com/YOUR_GITHUB/linkedin-mcp
+    repo: https://github.com/fahadansari125-rgb/linkedin-mcp-server
     plan: starter
     healthCheckPath: /healthz
     disk:
