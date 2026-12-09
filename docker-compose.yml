@@ -1,16 +1,28 @@
+# Fallback (Option B): any cheap VPS with Docker, your own domain pointing at it.
+# Put this file next to the cloned repo, create .env from .env.example, then:
+#   docker compose up -d --build
 services:
   linkedin-mcp:
-    image: stickerdaniel/linkedin-mcp-server:4.32.0
+    build: ./linkedin-mcp
+    restart: unless-stopped
+    env_file: .env
     volumes:
-      - ~/.linkedin-mcp:/home/pwuser/.linkedin-mcp
-    environment:
-      - LOG_LEVEL=WARNING
-      # Optional browser proxy, passed through from the host environment or an
-      # .env file. For a relay on the host use host.docker.internal, not
-      # 127.0.0.1, which inside the container is the container itself.
-      - PROXY_SERVER
-      - PROXY_USERNAME
-      - PROXY_PASSWORD
-      - PROXY_BYPASS
-    stdin_open: true
-    tty: true
+      - linkedin-mcp-data:/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+    depends_on:
+      - linkedin-mcp
+
+volumes:
+  linkedin-mcp-data:
+  caddy-data:
